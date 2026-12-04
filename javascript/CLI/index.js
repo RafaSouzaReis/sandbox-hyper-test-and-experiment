@@ -1,4 +1,4 @@
-import createBanner from "./screen/screen-controller.js";
+import createBanner from "./controller/screen-controller.js";
 
 process.stdin.setEncoding("utf8");
 

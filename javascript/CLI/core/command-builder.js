@@ -1,5 +1,5 @@
 // command-builder.js
-export function createCommand({
+export function buildCommand({
   name,
   description = "",
   aliases = [],
