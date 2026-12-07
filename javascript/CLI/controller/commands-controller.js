@@ -2,28 +2,34 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-async function searchController() {
+async function searchCommands() {
   const commandDir = path.resolve(import.meta.dirname, "../commands");
   const commandFolder = await fs.readdir(commandDir, { withFileTypes: true });
   const commandFiles = commandFolder.filter(
     (file) => file.isFile() && file.name.endsWith(".js"),
   );
-  const commands = await Promise.all(
-    commandFiles.map(
-      (file) => import(pathToFileURL(path.resolve(commandDir, file.name))),
-    ),
-  );
-  return commands;
+  try {
+    const commands = await Promise.all(
+      commandFiles.map(
+        (file) => import(pathToFileURL(path.resolve(commandDir, file.name))),
+      ),
+    );
+    return commands;
+  } catch (error) {
+    throw new Error("Falha ao carregar os comandos.", { cause: error });
+  }
 }
 
 export default async function runCommand(command, ctx = {}) {
-  const commands = await searchController();
+  const commands = await searchCommands();
 
-  const found = commands.find((cmd) => cmd.default?.name === command);
+  const found = commands.find(
+    (cmd) =>
+      cmd.default?.name === command || cmd.default?.aliases?.includes(command),
+  );
 
   if (!found) {
     throw new Error(`Command "${command}" not found`);
-    return null;
   }
 
   if (!found.default || typeof found.default !== "object") {
@@ -36,13 +42,7 @@ export default async function runCommand(command, ctx = {}) {
     throw new Error(
       `O comando "${command}" não possui uma função run() válida.`,
     );
-    return null;
   }
 
-  try {
-    return await found.default.run(ctx);
-  } catch (error) {
-    process.stderr.write(`Error running command "${command}": ${error}\n`);
-    return null;
-  }
+  return await found.default.run(ctx);
 }
