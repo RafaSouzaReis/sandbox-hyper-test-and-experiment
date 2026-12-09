@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import log from "../error/log.js";
 
 async function searchCommands() {
   const commandDir = path.resolve(import.meta.dirname, "../commands");
@@ -15,8 +16,10 @@ async function searchCommands() {
       ),
     );
     return commands;
-  } catch (error) {
-    throw new Error("Falha ao carregar os comandos.", { cause: error });
+  } catch (err) {
+    let error = new Error("Falha ao carregar os comandos.", { cause: err });
+    await log(error);
+    throw error;
   }
 }
 
@@ -33,15 +36,19 @@ export default async function runCommand(command, ctx = {}) {
   }
 
   if (!found.default || typeof found.default !== "object") {
-    throw new Error(
+    let error = new Error(
       `O comando "${command}" não possui um export default válido.`,
     );
+    await log(error);
+    throw error;
   }
 
   if (typeof found.default.run !== "function") {
-    throw new Error(
+    let error = new Error(
       `O comando "${command}" não possui uma função run() válida.`,
     );
+    await log(error);
+    throw error;
   }
 
   return await found.default.run(ctx);

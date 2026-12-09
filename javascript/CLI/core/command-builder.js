@@ -1,16 +1,23 @@
-// command-builder.js
-export function buildCommand({
+import log from "../error/log.js";
+
+export async function buildCommand({
   name,
   description = "",
   aliases = [],
-  validate = null,
+  validate,
   execute,
 }) {
   if (!name || typeof name !== "string") {
-    throw new Error("O comando precisa de um 'name' válido.");
+    let error = new Error("O comando precisa de um 'name' válido.");
+    await log(error);
+    throw error;
   }
   if (typeof execute !== "function") {
-    throw new Error(`O comando '${name}' precisa de uma função 'execute'.`);
+    let error = new Error(
+      `O comando '${name}' precisa de uma função 'execute'.`,
+    );
+    await log(error);
+    throw error;
   }
 
   return {
@@ -19,6 +26,13 @@ export function buildCommand({
     aliases,
     async run(ctx) {
       if (validate) {
+        if (validate !== null && typeof validate !== "function") {
+          let error = new Error(
+            `O comando '${name}' possui um 'validate' inválido.`,
+          );
+          await log(error);
+          throw error;
+        }
         const check = await validate(ctx);
         if (check !== true) {
           const message =
