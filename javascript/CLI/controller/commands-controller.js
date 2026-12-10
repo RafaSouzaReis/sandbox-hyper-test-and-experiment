@@ -17,12 +17,6 @@ export async function loadCommands() {
     );
     const commandsMap = new Map();
     for (const cmd of commands) {
-      if (
-        commandsMap.has(
-          cmd.default?.name || commandsMap.has(cmd.default.aliases?.[0]),
-        )
-      ) {
-      }
       if (cmd.default?.name) {
         commandsMap.set(cmd.default.name, cmd);
       }

@@ -1,6 +1,6 @@
 import { buildCommand } from "../core/command-builder.js";
 
-export default buildCommand({
+export default await buildCommand({
   name: "ping",
   description: "Ping command",
   aliases: ["p"],

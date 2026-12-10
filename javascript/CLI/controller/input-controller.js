@@ -1,6 +1,6 @@
 export default function handleInput(input) {
   if (input === null || input === undefined || input.trim() === "") {
-    return;
+    return null;
   }
 
   const text = input.trim();
