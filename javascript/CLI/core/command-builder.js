@@ -12,6 +12,11 @@ export async function buildCommand({
     await log(error);
     throw error;
   }
+  if (typeof validate !== "function" && validate !== undefined) {
+    let error = new Error(`O comando '${name}' possui um 'validate' inválido.`);
+    await log(error);
+    throw error;
+  }
   if (typeof execute !== "function") {
     let error = new Error(
       `O comando '${name}' precisa de uma função 'execute'.`,
@@ -26,13 +31,6 @@ export async function buildCommand({
     aliases,
     async run(ctx) {
       if (validate) {
-        if (validate !== null && typeof validate !== "function") {
-          let error = new Error(
-            `O comando '${name}' possui um 'validate' inválido.`,
-          );
-          await log(error);
-          throw error;
-        }
         const check = await validate(ctx);
         if (check !== true) {
           const message =

@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import log from "../error/log.js";
 
-async function searchCommands() {
+export async function loadCommands() {
   const commandDir = path.resolve(import.meta.dirname, "../commands");
   const commandFolder = await fs.readdir(commandDir, { withFileTypes: true });
   const commandFiles = commandFolder.filter(
@@ -15,7 +15,24 @@ async function searchCommands() {
         (file) => import(pathToFileURL(path.resolve(commandDir, file.name))),
       ),
     );
-    return commands;
+    const commandsMap = new Map();
+    for (const cmd of commands) {
+      if (
+        commandsMap.has(
+          cmd.default?.name || commandsMap.has(cmd.default.aliases?.[0]),
+        )
+      ) {
+      }
+      if (cmd.default?.name) {
+        commandsMap.set(cmd.default.name, cmd);
+      }
+      if (cmd.default?.aliases) {
+        for (const alias of cmd.default.aliases) {
+          commandsMap.set(alias, cmd);
+        }
+      }
+    }
+    return commandsMap;
   } catch (err) {
     let error = new Error("Falha ao carregar os comandos.", { cause: err });
     await log(error);
@@ -23,13 +40,8 @@ async function searchCommands() {
   }
 }
 
-export default async function runCommand(command, ctx = {}) {
-  const commands = await searchCommands();
-
-  const found = commands.find(
-    (cmd) =>
-      cmd.default?.name === command || cmd.default?.aliases?.includes(command),
-  );
+export default async function runCommand(commandsMap, command, ctx = {}) {
+  const found = commandsMap.get(command);
 
   if (!found) {
     throw new Error(`Command "${command}" not found`);
